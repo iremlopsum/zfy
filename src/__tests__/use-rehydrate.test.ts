@@ -1,8 +1,8 @@
 import { createJSONStorage } from 'zustand/middleware'
 import { renderHook, waitFor } from '@testing-library/react'
 
-import createStore from '../core/create-store'
-import useRehydrate from '../core/use-rehydrate'
+import createStore from '../react/create-store'
+import useRehydrate from '../react/use-rehydrate'
 import { AsyncStorage, SyncStorage, data, rehydratedData } from '.'
 
 describe('💧 Core > useRehydrate():', () => {

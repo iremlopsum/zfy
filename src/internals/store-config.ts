@@ -12,8 +12,8 @@ import type {
 /**
  * The part of a zfy store that doesn't depend on React: validates the arguments and returns the
  * zustand state creator (the store's `data`, `name`, `update` and `reset`) with the configured
- * middlewares applied. `createStore` hands it to zustand's React `create`, and the vanilla
- * `createStore` to `zustand/vanilla`, so both kinds of store behave the same.
+ * middlewares applied. The React `createStore` hands it to zustand's `create`, and the
+ * framework-free `createStore` to `zustand/vanilla`, so both kinds of store behave the same.
  */
 export default function storeConfig<StoreDataType>(
   storeName: string,

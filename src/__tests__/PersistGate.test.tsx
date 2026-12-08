@@ -2,8 +2,8 @@ import React from 'react'
 import { createJSONStorage } from 'zustand/middleware'
 import { render, waitFor } from '@testing-library/react'
 
-import PersistGate from '../core/PersistGate'
-import createStore from '../core/create-store'
+import PersistGate from '../react/PersistGate'
+import createStore from '../react/create-store'
 import { data, SyncStorage, AsyncStorage, rehydratedData } from '.'
 
 describe('🚪 Core > PersistGate:', () => {
@@ -322,7 +322,7 @@ describe('🚪 Core > PersistGate:', () => {
           </PersistGate>
         )
       }).toThrow(
-        "You must provide an array of your zustand stores to <PersisGate /> 'stores' prop."
+        "You must provide an array of your zustand stores to <PersistGate /> 'stores' prop."
       )
 
       consoleError.mockRestore()

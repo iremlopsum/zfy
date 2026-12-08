@@ -1,7 +1,7 @@
 import { createJSONStorage } from 'zustand/middleware'
 import { act, renderHook } from '@testing-library/react'
 
-import { initStores, createStore } from '../core'
+import { initStores, createStore } from '../react'
 import { SyncStorage, rehydratedData } from './index'
 
 const dataA = { fileA: 'create-store.test.ts' }
@@ -20,7 +20,7 @@ describe('🚀 Core > initStores():', () => {
     it('throws error when stores array is not provided', () => {
       // @ts-expect-error - testing invalid input
       expect(() => initStores()).toThrow(
-        'You must provide an array of your zustand stores to useRehydrate().'
+        'You must provide an array of your zustand stores to initStores().'
       )
     })
 

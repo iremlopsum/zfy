@@ -1,7 +1,7 @@
 import type { ZfyMiddlewareType } from '../types'
 import { createJSONStorage } from 'zustand/middleware'
 
-import createStore from '../core/create-store'
+import createStore from '../react/create-store'
 import { data, SyncStorage, rehydratedData, assertStoreContent } from '.'
 
 type StoreDataType = typeof data

@@ -1,6 +1,6 @@
-import { initStores } from '../../core'
+import { initStores } from '../../react'
 import { SyncStorage, data } from '../index'
-import createStore from '../../core/create-store'
+import createStore from '../../react/create-store'
 import { createJSONStorage } from 'zustand/middleware'
 import {
   bulkUpdate,

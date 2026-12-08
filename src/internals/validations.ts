@@ -1,22 +1,37 @@
 import invariant from './invariant'
 
-import type { CreateStoreType, CreateStoreOptionsType } from '../types'
+import type {
+  CreateStoreType,
+  CreateStoreOptionsType,
+  RehydratableStoreType,
+} from '../types'
 
 export function validateInitStores(stores: CreateStoreType<any>[]) {
   invariant(
     Array.isArray(stores) && stores.length,
-    'You must provide an array of your zustand stores to useRehydrate().'
+    'You must provide an array of your zustand stores to initStores().'
+  )
+
+  const names = stores.map((store) => store.getState().name)
+  const duplicates = names.filter(
+    (name, index) => names.indexOf(name) !== index
+  )
+  invariant(
+    duplicates.length === 0,
+    `Each store passed to initStores() needs a unique name. These are used more than once: ${[
+      ...new Set(duplicates),
+    ].join(', ')}.`
   )
 }
 
-export function validatePersistGate(stores: CreateStoreType<any>[]) {
+export function validatePersistGate(stores: RehydratableStoreType[]) {
   invariant(
     Array.isArray(stores) && stores.length,
-    "You must provide an array of your zustand stores to <PersisGate /> 'stores' prop."
+    "You must provide an array of your zustand stores to <PersistGate /> 'stores' prop."
   )
 }
 
-export function validateUseRehydrate(stores: CreateStoreType<any>[]) {
+export function validateUseRehydrate(stores: RehydratableStoreType[]) {
   invariant(
     Array.isArray(stores) && stores.length,
     'You must provide an array of your zustand stores to useRehydrate().'

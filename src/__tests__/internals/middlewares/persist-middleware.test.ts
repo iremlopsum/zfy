@@ -28,7 +28,8 @@ describe('💾 Internals > Middlewares > persist:', () => {
 
     persistMiddleware(storeName, config, options)
 
-    expect(persist).toHaveBeenCalledWith(config, {
+    expect(persist).toHaveBeenCalledWith(expect.any(Function), {
+      onRehydrateStorage: expect.any(Function),
       name: storeName,
       storage,
     })
@@ -44,7 +45,8 @@ describe('💾 Internals > Middlewares > persist:', () => {
 
     persistMiddleware(storeName, config, options)
 
-    expect(persist).toHaveBeenCalledWith(config, {
+    expect(persist).toHaveBeenCalledWith(expect.any(Function), {
+      onRehydrateStorage: expect.any(Function),
       name: storeName,
       storage,
     })
@@ -64,7 +66,8 @@ describe('💾 Internals > Middlewares > persist:', () => {
 
     persistMiddleware(storeName, config, options)
 
-    expect(persist).toHaveBeenCalledWith(config, {
+    expect(persist).toHaveBeenCalledWith(expect.any(Function), {
+      onRehydrateStorage: expect.any(Function),
       name: customName,
       storage,
     })
@@ -87,11 +90,11 @@ describe('💾 Internals > Middlewares > persist:', () => {
 
     persistMiddleware(storeName, config, options)
 
-    expect(persist).toHaveBeenCalledWith(config, {
+    expect(persist).toHaveBeenCalledWith(expect.any(Function), {
+      onRehydrateStorage: expect.any(Function),
       name: storeName,
       storage,
       version: 2,
-      onRehydrateStorage,
       partialize,
     })
   })
@@ -102,7 +105,8 @@ describe('💾 Internals > Middlewares > persist:', () => {
 
     persistMiddleware(storeName, config, undefined)
 
-    expect(persist).toHaveBeenCalledWith(config, {
+    expect(persist).toHaveBeenCalledWith(expect.any(Function), {
+      onRehydrateStorage: expect.any(Function),
       name: storeName,
     })
   })
@@ -116,7 +120,8 @@ describe('💾 Internals > Middlewares > persist:', () => {
 
     persistMiddleware(storeName, config, options)
 
-    expect(persist).toHaveBeenCalledWith(config, {
+    expect(persist).toHaveBeenCalledWith(expect.any(Function), {
+      onRehydrateStorage: expect.any(Function),
       name: storeName,
     })
   })
@@ -171,7 +176,8 @@ describe('💾 Internals > Middlewares > persist:', () => {
 
     persistMiddleware(storeName, config, options)
 
-    expect(persist).toHaveBeenCalledWith(config, {
+    expect(persist).toHaveBeenCalledWith(expect.any(Function), {
+      onRehydrateStorage: expect.any(Function),
       name: storeName,
       storage,
     })
@@ -201,13 +207,13 @@ describe('💾 Internals > Middlewares > persist:', () => {
 
     persistMiddleware(storeName, config, options)
 
-    expect(persist).toHaveBeenCalledWith(config, {
+    expect(persist).toHaveBeenCalledWith(expect.any(Function), {
+      onRehydrateStorage: expect.any(Function),
       name: storeName,
       storage,
       version: 3,
       migrate,
       merge,
-      onRehydrateStorage,
       partialize,
       skipHydration,
     })
@@ -230,7 +236,7 @@ describe('💾 Internals > Middlewares > persist:', () => {
 
     // name should be the custom name, not the storeName
     expect(persist).toHaveBeenCalledWith(
-      config,
+      expect.any(Function),
       expect.objectContaining({
         name: customName,
         storage,

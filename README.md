@@ -5,7 +5,7 @@
 </h1>
 
 <h4 align="center">
-  <strong>Useful helpers for state management in React with <a href="https://github.com/pmndrs/zustand" target="_blank" rel="noopener noreferrer">zustand</a>.</strong>
+  <strong>Useful helpers for state management with <a href="https://github.com/pmndrs/zustand" target="_blank" rel="noopener noreferrer">zustand</a>.</strong>
 </h4>
 
 <p align="center">
@@ -40,6 +40,29 @@ or
 ```sh
 npm install @iremlopsum/zfy
 ```
+
+React is an optional peer dependency: you need it only for `@iremlopsum/zfy/react`.
+
+## 🚀 Usage
+
+```typescript
+// In React: stores are hooks
+import { createStore } from '@iremlopsum/zfy/react'
+
+// Anywhere else (a server, a worker, a script): the same stores without React
+import { createStore } from '@iremlopsum/zfy'
+```
+
+### Upgrading from 1.x
+
+In 1.x, the main entry point was the React one. In 2.0, `@iremlopsum/zfy` has no React in it, and the React hooks and helpers moved to `@iremlopsum/zfy/react`:
+
+```diff
+- import { createStore, initStores, PersistGate, useRehydrate } from '@iremlopsum/zfy'
++ import { createStore, initStores, PersistGate, useRehydrate } from '@iremlopsum/zfy/react'
+```
+
+`createStore` from `@iremlopsum/zfy` still exists, but it returns a store that isn't a hook. In TypeScript, the compiler reports every place to change; in JavaScript, a missed import fails at runtime with "is not a function". See [Key API Changes (v2.0.0)](./API_REFERENCE.md#key-api-changes-v200) for everything else that changed.
 
 ## 📚 Documentation
 

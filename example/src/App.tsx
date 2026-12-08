@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { PersistGate } from '@iremlopsum/zfy'
+import { PersistGate } from '@iremlopsum/zfy/react'
 
 import { Hero } from './layout/Hero'
 import { Footer } from './layout/Footer'

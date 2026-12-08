@@ -1,11 +1,20 @@
 # API Reference
 
+## Entry Points
+
+| Import | What it holds | Needs React |
+| --- | --- | --- |
+| `@iremlopsum/zfy` | `createStore` for stores without a UI framework, `rehydrateStores`, `shallow`, and the types | No |
+| `@iremlopsum/zfy/react` | `useStore` to read any zfy store, `createStore` as a React hook, `initStores`, `PersistGate`, `useRehydrate`, `rehydrateStores`, `shallow`, and the types | Yes |
+
+React is an optional peer dependency: install it only if you import `@iremlopsum/zfy/react`. Bindings for other frameworks can be added later as their own entry points without changing the main one.
+
 ## Quick Start
 
 ### Creating a Store
 
 ```typescript
-import { createStore } from '@iremlopsum/zfy'
+import { createStore } from '@iremlopsum/zfy/react'
 
 interface UserData {
   name: string
@@ -80,12 +89,59 @@ const likes = userStore.getState().data.likes
 userStore.getState().reset()
 ```
 
+### Stores Without React
+
+On a server, in a worker or in a script, import `createStore` from the main entry point. It takes the same arguments and options and holds the same state (`data`, `name`, `update`, `reset`); there's just no hook to call.
+
+```typescript
+import { createStore } from '@iremlopsum/zfy'
+
+const userStore = createStore<UserData>('user', {
+  name: 'John',
+  likes: 0,
+  email: 'john@example.com',
+})
+
+userStore.getState().update((data) => {
+  data.likes += 1
+})
+
+const unsubscribe = userStore.subscribe((state) => {
+  console.log(state.data.likes)
+})
+```
+
+The same store can be read in React with `useStore` from `@iremlopsum/zfy/react` (see [Sharing a Store Between React and Other Code](#sharing-a-store-between-react-and-other-code)).
+
+> **On a server, a store created at module level is shared by every request.** That's fine for data that belongs to the whole process, like a cache or an index. Don't keep one user's data in it on a server that handles many users: one request's `update()` would be visible to the next. Create those stores per request instead.
+
+### Sharing a Store Between React and Other Code
+
+`useStore` reads any zfy store in a component, including one from the main entry point. One store module can then be used by React and by code that doesn't use React:
+
+```typescript
+// stores/user.ts: no React here
+import { createStore } from '@iremlopsum/zfy'
+export const userStore = createStore('user', { name: 'John', likes: 0 })
+
+// components/Likes.tsx
+import { useStore } from '@iremlopsum/zfy/react'
+import { userStore } from '../stores/user'
+
+function Likes() {
+  const likes = useStore(userStore, (data) => data.likes)
+  return <div>Likes: {likes}</div>
+}
+```
+
+`createStore` from `@iremlopsum/zfy/react` is the same store returned as a hook: `userStore(selector)` is `useStore(userStore, selector)`.
+
 ## Advanced Usage
 
 ### Using Multiple Stores with initStores
 
 ```typescript
-import { initStores, createStore } from '@iremlopsum/zfy'
+import { initStores, createStore } from '@iremlopsum/zfy/react'
 
 const userStore = createStore('user', { name: 'John', likes: 0 })
 const settingsStore = createStore('settings', { theme: 'dark', notifications: true })
@@ -113,7 +169,7 @@ function MyComponent() {
 ### With Persistence
 
 ```typescript
-import { createStore } from '@iremlopsum/zfy'
+import { createStore } from '@iremlopsum/zfy/react'
 import { createJSONStorage } from 'zustand/middleware'
 
 const userStore = createStore(
@@ -148,8 +204,10 @@ const userStore = createStore(
 
 ### With Custom Equality Function
 
+A selector that returns a new object or array needs an equality function; without one, every read looks like a change. With one, a value equal to the previous keeps the previous reference, and the component re-renders only when it changes.
+
 ```typescript
-import { shallow } from 'zustand/shallow'
+import { shallow } from '@iremlopsum/zfy/react'
 
 function MyComponent() {
   // Use custom equality function to optimize re-renders
@@ -162,18 +220,34 @@ function MyComponent() {
 }
 ```
 
+## Rehydration
+
+A persisted store starts reading its storage when it's created (unless `skipHydration: true` is set). `PersistGate`, `useRehydrate`, `initStores().stores.rehydrate()` and `rehydrateStores` all wait for that read instead of starting another one, and start it themselves for stores created with `skipHydration`. Stores hydrate in parallel.
+
+None of them fails or hangs when a store's storage can't be read: that store keeps its current data, and its error is reported. To read storage again on purpose, pass `{ force: true }`:
+
+```typescript
+import { rehydrateStores } from '@iremlopsum/zfy' // also exported from '@iremlopsum/zfy/react'
+
+const { errors } = await rehydrateStores([userStore, settingsStore])
+// errors: [{ name: 'user', error }] for each store that failed
+
+await rehydrateStores([userStore], { force: true }) // reads storage again
+```
+
 ## PersistGate Component
 
 Wait for stores to rehydrate before rendering your app:
 
 ```typescript
-import { PersistGate } from '@iremlopsum/zfy'
+import { PersistGate } from '@iremlopsum/zfy/react'
 
 function App() {
   return (
     <PersistGate
       stores={[userStore, settingsStore]}
       loader={() => <div>Loading...</div>}
+      onError={(errors) => reportError(errors)} // optional
     >
       <YourApp />
     </PersistGate>
@@ -186,10 +260,13 @@ function App() {
 Check rehydration status programmatically:
 
 ```typescript
-import { useRehydrate } from '@iremlopsum/zfy'
+import { useRehydrate } from '@iremlopsum/zfy/react'
 
 function MyComponent() {
-  const isRehydrated = useRehydrate([userStore, settingsStore])
+  // Hydrates once per set of stores, so an inline array is fine.
+  const isRehydrated = useRehydrate([userStore, settingsStore], {
+    onError: (errors) => reportError(errors), // optional
+  })
   
   if (!isRehydrated) {
     return <div>Loading...</div>
@@ -198,6 +275,30 @@ function MyComponent() {
   return <div>App is ready!</div>
 }
 ```
+
+## Key API Changes (v2.0.0)
+
+The main entry point no longer needs React. The React hooks and helpers moved to `@iremlopsum/zfy/react`:
+
+```typescript
+// Before
+import { createStore, initStores, PersistGate, useRehydrate } from '@iremlopsum/zfy'
+
+// Now
+import { createStore, initStores, PersistGate, useRehydrate } from '@iremlopsum/zfy/react'
+```
+
+`createStore` from `@iremlopsum/zfy` now returns a store without the hook (what `@iremlopsum/zfy/vanilla` returned in 1.1). `@iremlopsum/zfy/vanilla` still works but is deprecated; import from `@iremlopsum/zfy` instead.
+
+Also in 2.0.0:
+
+- **New:** `useStore(store, selector, equalityFn?)` in `@iremlopsum/zfy/react` reads any zfy store, and `rehydrateStores` hydrates stores outside React. `shallow` is exported from both entry points.
+- **Fixed:** the equality function passed to a store hook or `useStores` is used again. In 1.x it was ignored, and an object selector crashed with "Maximum update depth exceeded".
+- **Changed:** `initStores().stores.rehydrate()` waits for each store's hydration instead of always reading storage again, hydrates stores in parallel, and resolves to `{ errors }` instead of `true`. Pass `{ force: true }` to read storage again.
+- **Fixed:** `useRehydrate` and `PersistGate` no longer hydrate on every render, no longer hydrate a store twice, and no longer wait forever when a store fails. Both take an optional `onError`.
+- **Changed:** `initStores` throws when two stores share a name.
+- **Packaging:** `react` must be 18 or newer (it was already required by zustand 5). `zustand` and `immer` are caret ranges, so they share your app's copies. `caniuse-lite` is no longer a dependency.
+- **Types:** `CreateVanillaStoreType` is renamed to `ZfyStore`; the old name still works but is deprecated.
 
 ## Key API Changes (v1.0.0+)
 
@@ -255,7 +356,7 @@ const invalid = userStore((data) => data.invalid) // ❌ TypeScript error
 ## Full Example
 
 ```typescript
-import { createStore } from '@iremlopsum/zfy'
+import { createStore } from '@iremlopsum/zfy/react'
 
 // Define your data type
 interface CounterData {

@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
-    "baseUrl": "./",
     "paths": {
-      "@iremlopsum/zfy": ["./src/index"]
+      "@iremlopsum/zfy": ["./src/index"],
+      "@iremlopsum/zfy/react": ["./src/react/index"]
     },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,

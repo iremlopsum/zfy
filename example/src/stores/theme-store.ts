@@ -1,4 +1,4 @@
-import { createStore } from '@iremlopsum/zfy'
+import { createStore } from '@iremlopsum/zfy/react'
 
 interface ThemeState {
   theme: 'light' | 'dark'
