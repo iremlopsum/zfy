@@ -6,9 +6,25 @@
   "module": "lib/module/index",
   "types": "lib/typescript/index.d.ts",
   "source": "src/index",
+  "exports": {
+    ".": {
+      "types": "./lib/typescript/index.d.ts",
+      "node": "./lib/commonjs/index.js",
+      "import": "./lib/module/index.js",
+      "default": "./lib/commonjs/index.js"
+    },
+    "./vanilla": {
+      "types": "./lib/typescript/vanilla/index.d.ts",
+      "node": "./lib/commonjs/vanilla/index.js",
+      "import": "./lib/module/vanilla/index.js",
+      "default": "./lib/commonjs/vanilla/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "src",
     "lib",
+    "vanilla",
     "!**/__tests__"
   ],
   "scripts": {

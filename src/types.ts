@@ -101,3 +101,14 @@ export type InitStoresType<StoresDataType> = {
     equalityFn?: EqualityChecker<Output>
   ) => Output
 }
+
+/**
+ * A store from `@iremlopsum/zfy/vanilla`: the same state as a React store (`data`, `name`,
+ * `update`, `reset`), read with `getState()` and watched with `subscribe()`, without the hook.
+ */
+export type CreateVanillaStoreType<StoreDataType> = Pick<
+  CreateStoreType<StoreDataType>,
+  'getState' | 'setState' | 'subscribe' | 'persist' | 'subscribeWithSelector'
+> & {
+  getInitialState: () => StoreType<StoreDataType>
+}

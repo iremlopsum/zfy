@@ -1,13 +1,10 @@
-import { produce } from 'immer'
 import { create } from 'zustand'
 
-import { validateCreateStore } from '../internals/validations'
-import createMiddlewares from '../internals/middlewares/create-middlewares'
+import storeConfig from '../internals/store-config'
 
 import type {
   StoreType,
   CreateStoreType,
-  CreateStoreConfigType,
   CreateStoreOptionsType,
 } from '../types'
 
@@ -22,29 +19,8 @@ export default function <StoreDataType>(
   data: StoreDataType,
   options?: CreateStoreOptionsType<StoreDataType>
 ): CreateStoreType<StoreDataType> {
-  validateCreateStore<StoreDataType>({
-    storeName,
-    data,
-    options,
-  })
-
-  const applyMiddlewares = createMiddlewares(storeName, options) as (
-    n: string,
-    s: CreateStoreConfigType<StoreDataType>
-  ) => CreateStoreConfigType<StoreDataType>
-
   const zustandStore = create<StoreType<StoreDataType>>(
-    applyMiddlewares(storeName, (set: any) => ({
-      data,
-      name: storeName,
-      update: (producer: (data: StoreDataType) => void): void =>
-        set(
-          produce((currentStore: StoreType<StoreDataType>) => {
-            producer(currentStore.data)
-          })
-        ),
-      reset: (): void => set({ data }),
-    }))
+    storeConfig(storeName, data, options)
   )
 
   // Create a wrapper hook that transforms the selector to receive data directly
