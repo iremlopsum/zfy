@@ -66,8 +66,15 @@ describe('🚀 Core > initStores():', () => {
         stores.jestA.getState(),
         undefined
       )
-      expect(stores.jestA.getState().data).toEqual(rehydratedData)
-      expect(stores.jestB.getState().data).toEqual(rehydratedData)
+      // Fields of the initial data that weren't saved keep their initial values.
+      expect(stores.jestA.getState().data).toEqual({
+        ...dataA,
+        ...rehydratedData,
+      })
+      expect(stores.jestB.getState().data).toEqual({
+        ...dataB,
+        ...rehydratedData,
+      })
     })
   })
 
@@ -204,8 +211,15 @@ describe('🚀 Core > initStores():', () => {
       expect(result1).toBeTruthy()
       expect(result2).toBeTruthy()
       expect(result3).toBeTruthy()
-      expect(stores.jestA.getState().data).toEqual(rehydratedData)
-      expect(stores.jestB.getState().data).toEqual(rehydratedData)
+      // Fields of the initial data that weren't saved keep their initial values.
+      expect(stores.jestA.getState().data).toEqual({
+        ...dataA,
+        ...rehydratedData,
+      })
+      expect(stores.jestB.getState().data).toEqual({
+        ...dataB,
+        ...rehydratedData,
+      })
     })
 
     it('handles concurrent reset calls', () => {

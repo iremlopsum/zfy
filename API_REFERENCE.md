@@ -190,6 +190,21 @@ function MyComponent() {
 }
 ```
 
+zfy saves only the store's `data`. On rehydrate, the saved `data` is merged over the initial data: plain objects merge key by key at every depth, and anything else (arrays, dates, numbers, strings) comes from storage as a whole. A field you add to the initial data in a later release therefore keeps its initial value for users who saved before it existed.
+
+One consequence: a key that's in the initial data comes back on rehydrate, even if it had been deleted from the saved data. If your data is a map whose entries users delete, pass your own `merge`. Your own `partialize` and `merge` options replace zfy's defaults, and for changes that need more than a merge (a renamed field, a changed type), use zustand's `version` and `migrate` options:
+
+```typescript
+persist: {
+  storage: createJSONStorage(() => localStorage),
+  version: 2,
+  migrate: (saved: any, version) => {
+    if (version < 2) saved.data.fullName = saved.data.name
+    return saved
+  },
+}
+```
+
 ### With Logger Middleware
 
 ```typescript
@@ -297,6 +312,8 @@ Also in 2.0.0:
 - **Changed:** `initStores().stores.rehydrate()` waits for each store's hydration instead of always reading storage again, hydrates stores in parallel, and resolves to `{ errors }` instead of `true`. Pass `{ force: true }` to read storage again.
 - **Fixed:** `useRehydrate` and `PersistGate` no longer hydrate on every render, no longer hydrate a store twice, and no longer wait forever when a store fails. Both take an optional `onError`.
 - **Changed:** `initStores` throws when two stores share a name.
+- **Fixed:** persisted stores keep fields that were added to the initial data after the last save. Saved `data` is now merged over the initial data at every depth (see [With Persistence](#with-persistence)), and only `data` is saved. What 1.x saved still loads.
+- **Fixed:** with `log: true`, each `update()` producer runs once. In 1.x it ran twice, repeating any side effects.
 - **Packaging:** `react` must be 18 or newer (it was already required by zustand 5). `zustand` and `immer` are caret ranges, so they share your app's copies. `caniuse-lite` is no longer a dependency.
 - **Types:** `CreateVanillaStoreType` is renamed to `ZfyStore`; the old name still works but is deprecated.
 

@@ -1,6 +1,7 @@
 import { persist } from 'zustand/middleware'
 
 import { startHydration } from '../hydration'
+import { partializeData, mergePersistedData } from '../merge-persisted'
 
 import type {
   StoreType,
@@ -33,6 +34,9 @@ const middleware = <StoreDataType>(
 
   return persist(configWithStore, {
     name,
+    // Defaults the store's own `partialize` and `merge` replace.
+    partialize: partializeData as (s: StoreType<StoreDataType>) => any,
+    merge: mergePersistedData,
     ...rest,
     onRehydrateStorage: (state: StoreType<StoreDataType>) => {
       const settle = store?.persist ? startHydration(store.persist) : () => {}
