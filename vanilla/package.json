@@ -1,0 +1,7 @@
+{
+  "name": "@iremlopsum/zfy/vanilla",
+  "private": true,
+  "main": "../lib/commonjs/vanilla/index.js",
+  "module": "../lib/module/vanilla/index.js",
+  "types": "../lib/typescript/vanilla/index.d.ts"
+}
