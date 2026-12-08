@@ -1,8 +1,8 @@
 import { createJSONStorage } from 'zustand/middleware'
 
 import { SyncStorage } from '../index'
-import { initStores } from '../../core'
-import createStore from '../../core/create-store'
+import { initStores } from '../../react'
+import createStore from '../../react/create-store'
 import { measureExecutionTime } from '../utils/test-helpers'
 
 /**

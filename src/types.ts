@@ -1,5 +1,5 @@
 import type { PersistOptions } from 'zustand/middleware'
-import type { StateCreator, StoreMutatorIdentifier } from 'zustand'
+import type { StateCreator, StoreMutatorIdentifier } from 'zustand/vanilla'
 
 // Custom types for compatibility
 export type EqualityChecker<T> = (a: T, b: T) => boolean
@@ -15,6 +15,7 @@ export type CreateStoreType<StoreDataType> = {
   (): StoreType<StoreDataType>
   <U>(selector: (data: StoreDataType) => U, equalityFn?: EqualityChecker<U>): U
   getState: () => StoreType<StoreDataType>
+  getInitialState: () => StoreType<StoreDataType>
   setState: (
     partial:
       | StoreType<StoreDataType>
@@ -92,7 +93,11 @@ export type InitStoresType<StoresDataType> = {
       StoresDataType[StoreNameType]
     >
   } & {
-    rehydrate: () => Promise<boolean>
+    /**
+     * Makes sure every persisted store has hydrated; `{ force: true }` reads storage again. Never
+     * rejects. See `rehydrateStores`.
+     */
+    rehydrate: (options?: RehydrateOptionsType) => Promise<RehydrateResultType>
     reset: (options?: InitStoresResetOptionsType<StoresDataType>) => void
   }
   useStores: <StoreNameType extends keyof StoresDataType, Output>(
@@ -103,12 +108,46 @@ export type InitStoresType<StoresDataType> = {
 }
 
 /**
- * A store from `@iremlopsum/zfy/vanilla`: the same state as a React store (`data`, `name`,
- * `update`, `reset`), read with `getState()` and watched with `subscribe()`, without the hook.
+ * A zfy store, from `createStore` in `@iremlopsum/zfy`: the store every framework binding wraps.
+ * It holds `data`, `name`, `update` and `reset`, is read with `getState()` and watched with
+ * `subscribe()`. In React, read it with `useStore(store, selector)` from `@iremlopsum/zfy/react`.
  */
-export type CreateVanillaStoreType<StoreDataType> = Pick<
+export type ZfyStore<StoreDataType> = Pick<
   CreateStoreType<StoreDataType>,
-  'getState' | 'setState' | 'subscribe' | 'persist' | 'subscribeWithSelector'
-> & {
-  getInitialState: () => StoreType<StoreDataType>
+  | 'getState'
+  | 'getInitialState'
+  | 'setState'
+  | 'subscribe'
+  | 'persist'
+  | 'subscribeWithSelector'
+>
+
+/**
+ * @deprecated Renamed to `ZfyStore`.
+ */
+export type CreateVanillaStoreType<StoreDataType> = ZfyStore<StoreDataType>
+
+/**
+ * Anything `rehydrateStores` can hydrate: a zfy store, or the hook `createStore` from
+ * `@iremlopsum/zfy/react` returns.
+ */
+export type RehydratableStoreType = {
+  getState: () => { name: string }
+  persist?: { rehydrate: () => Promise<void> | void }
+}
+
+export type RehydrateOptionsType = {
+  /** Read storage again even when a store has already hydrated. */
+  force?: boolean
+}
+
+export type RehydrateErrorType = {
+  /** The failing store's name. */
+  name: string
+  error: unknown
+}
+
+export type RehydrateResultType = {
+  /** One entry per store whose hydration failed. Those stores keep their current data. */
+  errors: RehydrateErrorType[]
 }

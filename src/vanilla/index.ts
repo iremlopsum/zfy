@@ -1,9 +1,7 @@
-// `@iremlopsum/zfy/vanilla`: zfy stores without React. Nothing imported from here loads React,
-// so it runs on a server or in a worker with no React installed.
-export { default as createStore } from './create-store'
-export type {
-  StoreType,
-  CreateStoreOptionsType,
-  CreateVanillaStoreType,
-  ZfyMiddlewareType,
-} from '../types'
+/**
+ * `@iremlopsum/zfy/vanilla` was the React-free entry point in 1.1. Since 2.0 the main entry point
+ * `@iremlopsum/zfy` is React-free itself, so this one only re-exports it for code written
+ * against 1.1.
+ * @deprecated Import from `@iremlopsum/zfy` instead.
+ */
+export * from '../index'

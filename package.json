@@ -1,7 +1,7 @@
 {
   "name": "@iremlopsum/zfy",
   "version": "1.1.0",
-  "description": "Useful helpers for state management in React with zustand",
+  "description": "State management helpers on zustand: framework-free stores, with React bindings at @iremlopsum/zfy/react",
   "main": "lib/commonjs/index",
   "module": "lib/module/index",
   "types": "lib/typescript/index.d.ts",
@@ -12,6 +12,12 @@
       "node": "./lib/commonjs/index.js",
       "import": "./lib/module/index.js",
       "default": "./lib/commonjs/index.js"
+    },
+    "./react": {
+      "types": "./lib/typescript/react/index.d.ts",
+      "node": "./lib/commonjs/react/index.js",
+      "import": "./lib/module/react/index.js",
+      "default": "./lib/commonjs/react/index.js"
     },
     "./vanilla": {
       "types": "./lib/typescript/vanilla/index.d.ts",
@@ -24,9 +30,11 @@
   "files": [
     "src",
     "lib",
+    "react",
     "vanilla",
     "!**/__tests__"
   ],
+  "sideEffects": false,
   "scripts": {
     "test": "jest --updateSnapshot --verbose",
     "test:coverage": "jest --coverage --coverageReporters=html --coverageReporters=text-summary",
@@ -90,7 +98,12 @@
     "typescript": "^4.5.4"
   },
   "peerDependencies": {
-    "react": "*"
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
   },
   "resolutions": {
     "@typescript-eslint/eslint-plugin": "^5.1.0",
@@ -222,9 +235,8 @@
     ]
   },
   "dependencies": {
-    "caniuse-lite": "^1.0.30001754",
-    "immer": "10.2.0",
-    "zustand": "5.0.8"
+    "immer": "^10.2.0",
+    "zustand": "^5.0.8"
   },
   "directories": {
     "example": "example",

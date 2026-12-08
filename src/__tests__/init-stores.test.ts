@@ -1,7 +1,7 @@
 import { createJSONStorage } from 'zustand/middleware'
 import { act, renderHook } from '@testing-library/react'
 
-import { initStores, createStore } from '../core'
+import { initStores, createStore } from '../react'
 import { SyncStorage, rehydratedData } from './index'
 
 const dataA = { fileA: 'create-store.test.ts' }
@@ -20,7 +20,7 @@ describe('🚀 Core > initStores():', () => {
     it('throws error when stores array is not provided', () => {
       // @ts-expect-error - testing invalid input
       expect(() => initStores()).toThrow(
-        'You must provide an array of your zustand stores to useRehydrate().'
+        'You must provide an array of your zustand stores to initStores().'
       )
     })
 
@@ -66,8 +66,15 @@ describe('🚀 Core > initStores():', () => {
         stores.jestA.getState(),
         undefined
       )
-      expect(stores.jestA.getState().data).toEqual(rehydratedData)
-      expect(stores.jestB.getState().data).toEqual(rehydratedData)
+      // Fields of the initial data that weren't saved keep their initial values.
+      expect(stores.jestA.getState().data).toEqual({
+        ...dataA,
+        ...rehydratedData,
+      })
+      expect(stores.jestB.getState().data).toEqual({
+        ...dataB,
+        ...rehydratedData,
+      })
     })
   })
 
@@ -204,8 +211,15 @@ describe('🚀 Core > initStores():', () => {
       expect(result1).toBeTruthy()
       expect(result2).toBeTruthy()
       expect(result3).toBeTruthy()
-      expect(stores.jestA.getState().data).toEqual(rehydratedData)
-      expect(stores.jestB.getState().data).toEqual(rehydratedData)
+      // Fields of the initial data that weren't saved keep their initial values.
+      expect(stores.jestA.getState().data).toEqual({
+        ...dataA,
+        ...rehydratedData,
+      })
+      expect(stores.jestB.getState().data).toEqual({
+        ...dataB,
+        ...rehydratedData,
+      })
     })
 
     it('handles concurrent reset calls', () => {

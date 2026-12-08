@@ -1,4 +1,4 @@
-export const storeCode = `import { createStore } from '@iremlopsum/zfy';
+export const storeCode = `import { createStore } from '@iremlopsum/zfy/react';
 import { createJSONStorage } from 'zustand/middleware';
 
 // User Store

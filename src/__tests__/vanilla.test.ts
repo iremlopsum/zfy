@@ -3,19 +3,27 @@
  */
 import { createJSONStorage } from 'zustand/middleware'
 
-import { createStore } from '../vanilla'
+import { createStore } from '..'
+import * as deprecatedVanillaEntry from '../vanilla'
 import { data, SyncStorage, rehydratedData } from '.'
 
 import type { ZfyMiddlewareType } from '../types'
 
-// The vanilla entry exists so a server can use zfy without React: loading React here fails the run.
+// The main entry point is framework-free so a server or another framework's bindings can use zfy
+// without React: loading React anywhere in this file fails the run.
 jest.mock('react', () => {
-  throw new Error('@iremlopsum/zfy/vanilla must not load React')
+  throw new Error('@iremlopsum/zfy must not load React')
 })
 
 type StoreDataType = typeof data
 
-describe('🍦 Vanilla > createStore():', () => {
+describe('🍦 Framework-free > @iremlopsum/zfy/vanilla:', () => {
+  it('is the 1.1 name for the main entry point, kept so old imports keep working', () => {
+    expect(deprecatedVanillaEntry.createStore).toBe(createStore)
+  })
+})
+
+describe('🍦 Framework-free > createStore():', () => {
   it('holds the same state as a React store: data, name, update and reset', () => {
     const store = createStore('vanilla', data)
     expect(store.getState().name).toBe('vanilla')
@@ -52,7 +60,7 @@ describe('🍦 Vanilla > createStore():', () => {
     expect(seen).toEqual([1, 2])
   })
 
-  it('validates its arguments like createStore from @iremlopsum/zfy', () => {
+  it('validates its arguments like createStore from @iremlopsum/zfy/react', () => {
     // @ts-expect-error - testing invalid input
     expect(() => createStore()).toThrow(
       'You need to provide a unique store name string to createStore() as its first argument.'

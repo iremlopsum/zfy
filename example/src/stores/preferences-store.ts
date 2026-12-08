@@ -1,6 +1,6 @@
 import { createJSONStorage } from 'zustand/middleware'
 
-import { createStore } from '@iremlopsum/zfy'
+import { createStore } from '@iremlopsum/zfy/react'
 
 interface PreferencesState {
   autoSave: boolean

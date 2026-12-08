@@ -12,11 +12,14 @@ const middleware =
   ): CreateStoreConfigType<StoreDataType> =>
   (set: any, get: any, api: any): StoreType<StoreDataType> =>
     config(
-      (args: any) => {
+      (args: any, replace?: boolean) => {
         const prevState = get().data
+        // Run an updater function once and set its result: setting the function too would run
+        // it a second time, repeating its side effects, and the log could show a different
+        // payload from the one actually set.
         const payload = typeof args === 'function' ? args(get()) : args
 
-        set(args)
+        set(payload, replace)
 
         if (options?.log) {
           const newState = get().data

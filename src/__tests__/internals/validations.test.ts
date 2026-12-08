@@ -30,7 +30,7 @@ describe('🔍 Internals > validations:', () => {
       expect(() => validateInitStores()).toThrow(InvariantError)
       // @ts-expect-error - testing invalid input
       expect(() => validateInitStores()).toThrow(
-        'You must provide an array of your zustand stores to useRehydrate().'
+        'You must provide an array of your zustand stores to initStores().'
       )
     })
 
@@ -46,7 +46,7 @@ describe('🔍 Internals > validations:', () => {
     it('throws when stores is an empty array', () => {
       expect(() => validateInitStores([])).toThrow(InvariantError)
       expect(() => validateInitStores([])).toThrow(
-        'You must provide an array of your zustand stores to useRehydrate().'
+        'You must provide an array of your zustand stores to initStores().'
       )
     })
 
@@ -65,7 +65,7 @@ describe('🔍 Internals > validations:', () => {
       expect(() => validatePersistGate()).toThrow(InvariantError)
       // @ts-expect-error - testing invalid input
       expect(() => validatePersistGate()).toThrow(
-        "You must provide an array of your zustand stores to <PersisGate /> 'stores' prop."
+        "You must provide an array of your zustand stores to <PersistGate /> 'stores' prop."
       )
     })
 
@@ -79,7 +79,7 @@ describe('🔍 Internals > validations:', () => {
     it('throws when stores is an empty array', () => {
       expect(() => validatePersistGate([])).toThrow(InvariantError)
       expect(() => validatePersistGate([])).toThrow(
-        "You must provide an array of your zustand stores to <PersisGate /> 'stores' prop."
+        "You must provide an array of your zustand stores to <PersistGate /> 'stores' prop."
       )
     })
 

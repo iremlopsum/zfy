@@ -3,7 +3,7 @@ import { createJSONStorage } from 'zustand/middleware'
 import { render, waitFor, fireEvent, act } from '@testing-library/react'
 
 import { SyncStorage, AsyncStorage } from '../index'
-import { createStore, initStores, PersistGate } from '../../core'
+import { createStore, initStores, PersistGate } from '../../react'
 
 /**
  * Integration Tests: Real-World Scenarios

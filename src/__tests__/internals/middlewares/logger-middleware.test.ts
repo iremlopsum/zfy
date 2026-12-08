@@ -287,6 +287,6 @@ describe('📝 Internals > Middlewares > logger:', () => {
 
     wrappedSet?.(newState)
 
-    expect(mockSet).toHaveBeenCalledWith(newState)
+    expect(mockSet).toHaveBeenCalledWith(newState, undefined)
   })
 })
